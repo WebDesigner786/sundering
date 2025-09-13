@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login — Sundering</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="logo" href="index.html">Sundering</a>
+      <nav class="main-nav">
+        <a href="index.html">Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container auth-page">
+    <div class="auth-card">
+      <h2>Welcome back</h2>
+      <div id="msg" class="msg"></div>
+      <form id="loginForm">
+        <label>
+          Email
+          <input id="email" name="email" type="email" required />
+        </label>
+        <label>
+          Password
+          <input id="password" name="password" type="password" required minlength="6" />
+        </label>
+        <button class="btn btn-primary" type="submit">Login</button>
+      </form>
+
+      <p class="muted small">Don't have an account? <a href="signup.html">Create one</a></p>
+    </div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const msgEl = document.getElementById('msg');
+      msgEl.textContent = '';
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      try {
+        await login(email, password);
+        // success -> redirect to dashboard
+        location.href = 'dashboard.html';
+      } catch (err) {
+        msgEl.textContent = err.message;
+        msgEl.className = 'msg error';
+      }
+    });
+
+    // If already logged in redirect
+    if (getCurrentSession()) {
+      location.href = 'dashboard.html';
+    }
+  </script>
+</body>
+</html>

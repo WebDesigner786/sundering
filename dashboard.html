@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard — Sundering</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="logo" href="index.html">Sundering</a>
+      <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a id="dashboard-logout" href="#">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container dashboard">
+    <section class="welcome">
+      <h2 id="welcomeTitle">Hello</h2>
+      <p class="muted">Plan your next journey below.</p>
+    </section>
+
+    <section class="plan-editor">
+      <form id="planForm" class="card">
+        <h3>Create a plan</h3>
+        <label>
+          Title
+          <input id="planTitle" required />
+        </label>
+        <label>
+          Destination
+          <input id="planDestination" required />
+        </label>
+        <label>
+          Date
+          <input id="planDate" type="date" />
+        </label>
+        <label>
+          Notes
+          <textarea id="planNotes" rows="3"></textarea>
+        </label>
+        <button class="btn btn-primary" type="submit">Save plan</button>
+      </form>
+    </section>
+
+    <section id="plansList" class="plans-list container">
+      <h3>Your plans</h3>
+      <div id="plansContainer"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small class="muted">Plans are stored locally in your browser in this demo.</small>
+    </div>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    // Protect page and fill UI
+    ensureAuth();
+    const sess = getCurrentSession();
+    document.getElementById('welcomeTitle').textContent = `Hello, ${sess.name}!`;
+
+    document.getElementById('dashboard-logout').addEventListener('click', (e)=>{ e.preventDefault(); logout(); });
+
+    // Plans UI
+    function renderPlans() {
+      const container = document.getElementById('plansContainer');
+      container.innerHTML = '';
+      const plans = getPlansForUser(sess.id);
+      if (!plans.length) {
+        container.innerHTML = '<p class="muted">You have no plans yet.</p>';
+        return;
+      }
+      plans.forEach(p=>{
+        const el = document.createElement('div');
+        el.className = 'plan card';
+        el.innerHTML = `
+          <div class="plan-head">
+            <strong>${escapeHtml(p.title)}</strong>
+            <div><button class="small" data-delete="${p.id}">Delete</button></div>
+          </div>
+          <div class="muted small">${p.destination || '—'} · ${p.date || 'No date'}</div>
+          <p>${escapeHtml(p.notes || '')}</p>
+        `;
+        container.appendChild(el);
+      });
+      // attach delete handlers
+      container.querySelectorAll('[data-delete]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.getAttribute('data-delete');
+          deletePlan(id);
+          renderPlans();
+        });
+      });
+    }
+
+    document.getElementById('planForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const title = document.getElementById('planTitle').value.trim();
+      const destination = document.getElementById('planDestination').value.trim();
+      const date = document.getElementById('planDate').value;
+      const notes = document.getElementById('planNotes').value.trim();
+      if (!title) return alert('Please give the plan a title');
+      addPlanForUser(sess.id, { title, destination, date, notes });
+      e.target.reset();
+      renderPlans();
+    });
+
+    // tiny helper to escape text to avoid accidental HTML injection
+    function escapeHtml(s = '') {
+      return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    }
+
+    renderPlans();
+  </script>
+</body>
+</html>

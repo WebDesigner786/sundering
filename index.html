@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sundering — Journey plans that matter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="logo" href="index.html">
+        <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden><path d="M2 12l6-8 8 16 6-8-6 8-8-16-6 8z" fill="currentColor"/></svg>
+        <span>Sundering</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a id="nav-login" href="login.html">Login</a>
+        <a id="nav-signup" class="btn" href="signup.html">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-content">
+        <h1>Plan journeys. Find wonder.</h1>
+        <p class="lead">Sundering helps you plan, save and share meaningful trips — intuitive, simple, and built for explorers.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="signup.html">Create account — it’s free</a>
+          <a class="btn" href="login.html">Already have an account?</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="container features">
+      <article class="card">
+        <h3>Create plans</h3>
+        <p>Save destinations, dates and notes so your next journey is organized.</p>
+      </article>
+      <article class="card">
+        <h3>Share with friends</h3>
+        <p>Export your plan or copy a URL to keep friends in the loop (coming soon).</p>
+      </article>
+      <article class="card">
+        <h3>Simple & Private</h3>
+        <p>Your plans stay local to your browser in this demo. Move to a server for real sync.</p>
+      </article>
+    </section>
+
+    <section id="about" class="container about">
+      <h2>About Sundering</h2>
+      <p>Sundering started as a simple idea: trips shape us. Capture the plan — not the noise.</p>
+      <p class="muted">This demo shows client-side authentication with LocalStorage. For production you’ll want a backend, database, and SMTP to handle emails and real auth flows.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div>&copy; <span id="year"></span> Sundering</div>
+      <div class="small muted">Prototype — do not use for production authentication.</div>
+    </div>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    // small UI niceties
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // when page loads, update nav depending on login state (auth.js provides getCurrentSession)
+    (function(){
+      const sess = getCurrentSession();
+      const navLogin = document.getElementById('nav-login');
+      const navSignup = document.getElementById('nav-signup');
+      if (sess) {
+        navLogin.textContent = 'Dashboard';
+        navLogin.href = 'dashboard.html';
+        navSignup.textContent = 'Logout';
+        navSignup.href = '#';
+        navSignup.addEventListener('click', (e)=>{ e.preventDefault(); logout(); });
+      }
+    })();
+  </script>
+</body>
+</html>
